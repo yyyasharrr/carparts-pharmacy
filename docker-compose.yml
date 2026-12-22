@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: darokhane_khodro
+      POSTGRES_USER: dk_user
+      POSTGRES_PASSWORD: change_me_in_env
+    ports:
+      - "5434:5432"
+    volumes:
+      - dk_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dk_user -d darokhane_khodro"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: dk-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - dk_redis_data:/data
+
+  meilisearch:
+    image: getmeili/meilisearch:v1
+    container_name: dk-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: change_me_in_env
+      MEILI_ENV: development
+    ports:
+      - "7701:7700"
+    volumes:
+      - dk_meili_data:/meili_data
+
+volumes:
+  dk_postgres_data:
+  dk_redis_data:
+  dk_meili_data:

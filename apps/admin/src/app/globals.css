@@ -1,0 +1,48 @@
+@import "@fontsource/vazirmatn/400.css";
+@import "@fontsource/vazirmatn/500.css";
+@import "@fontsource/vazirmatn/600.css";
+@import "@fontsource/vazirmatn/700.css";
+@import "@fontsource/vazirmatn/800.css";
+@import "@fontsource/vazirmatn/900.css";
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #f6f7f8;
+  --foreground: #171717;
+}
+
+.dark {
+  --background: #0b0d0f;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Vazirmatn", "Tahoma", "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Vazirmatn", "Tahoma", "Segoe UI", Arial, sans-serif;
+  text-align: start;
+}
+
+button, input, select, textarea {
+  text-align: start;
+}
+
+/* ===== چاپ اسناد (فاکتور، لیبل آدرس، برگه بسته‌بندی) ===== */
+#print-area {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+@media print {
+  @page { margin: 8mm; }
+  body { background: #ffffff !important; }
+  #app-root { display: none !important; }
+  #print-area { display: block !important; }
+}
