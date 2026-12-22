@@ -1,7 +1,7 @@
 "use client";
 import { fuzzyMatch, fuzzyScore } from "@/lib/search";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -92,31 +92,34 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { data } = useAdminData();
   const active = sectionForPath(pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const savedDark = useSyncExternalStore(
+    () => () => {},
+    () => { try { return localStorage.getItem("dk-theme") === "dark"; } catch { return false; } },
+    () => false,
+  );
+  const [darkOverride, setDarkOverride] = useState<boolean | null>(null);
+  const dark = darkOverride ?? savedDark;
+  const setDarkFlag = (v: boolean | ((prev: boolean) => boolean)) =>
+    setDarkOverride(typeof v === "function" ? v(dark) : v);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const mobileSearchRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    try {
-      setDark(localStorage.getItem("dk-theme") === "dark");
-    } catch { /* ignore */ }
-  }, []);
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setMobileOpen(false);
+    setNotifOpen(false);
+    setSearchOpen(false);
+    setMobileSearchOpen(false);
+  }
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     try { localStorage.setItem("dk-theme", dark ? "dark" : "light"); } catch { /* ignore */ }
   }, [dark]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setNotifOpen(false);
-    setSearchOpen(false);
-    setMobileSearchOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -255,7 +258,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 )}
               </div>
 
-              <button className="rounded-xl p-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => setDark((v) => !v)} aria-label="تغییر تم روشن و تیره">
+              <button className="rounded-xl p-2.5 hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => setDarkFlag((v) => !v)} aria-label="تغییر تم روشن و تیره">
                 {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
               <div className="hidden items-center gap-2 rounded-xl p-1.5 sm:flex">

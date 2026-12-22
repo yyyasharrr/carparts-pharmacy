@@ -1,0 +1,2129 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/products": {
+      "get": {
+        "operationId": "CatalogController_listProducts",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "نامک دسته؛ زیر‌دسته‌ها هم شامل می‌شوند",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "brand",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "vehicle",
+            "required": false,
+            "in": "query",
+            "description": "نامک خودرو؛ فقط قطعه‌های سازگار",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "نام قطعه، برند، خودرو، SKU، شماره فنی، OEM یا بارکد",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "inStock",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bestselling",
+                "newest",
+                "price-asc",
+                "price-desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 48,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "فهرست قطعه‌ها با فیلتر، جست‌وجو و مرتب‌سازی",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/v1/products/{slug}": {
+      "get": {
+        "operationId": "CatalogController_getProduct",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "جزئیات یک قطعه",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "CatalogController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "vehicle",
+            "required": false,
+            "in": "query",
+            "description": "نامک خودروی کاربر؛ قطعه‌های سازگار بالاتر می‌آیند",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "پیشنهادهای نوار جست‌وجو: قطعه، دسته و خودرو",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/v1/categories": {
+      "get": {
+        "operationId": "CatalogController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/v1/vehicles": {
+      "get": {
+        "operationId": "CatalogController_listVehicles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/v1/storefront/home": {
+      "get": {
+        "operationId": "StorefrontController_home",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "محتوای منتشرشده‌ی صفحه‌ی اصلی همراه با دسته‌ها، برندها و خودروها",
+        "tags": [
+          "Storefront"
+        ]
+      }
+    },
+    "/v1/cart": {
+      "get": {
+        "operationId": "CartController_view",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/v1/cart/items": {
+      "post": {
+        "operationId": "CartController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "یک یا چند قطعه را یک‌جا اضافه می‌کند؛ اگر یکی جا نشود هیچ‌کدام اضافه نمی‌شود.",
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/v1/cart/items/{id}": {
+      "patch": {
+        "operationId": "CartController_setQuantity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetQuantityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      },
+      "delete": {
+        "operationId": "CartController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/v1/wholesale-applications": {
+      "post": {
+        "operationId": "WholesaleController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WholesaleApplicationInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WholesaleReceiptDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "ثبت درخواست همکاری عمده از سایت؛ در پنل بخش «همکاری عمده» بررسی می‌شود.",
+        "tags": [
+          "Wholesale"
+        ]
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/sessions": {
+      "get": {
+        "operationId": "AuthController_sessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffSessionDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/admin/bootstrap": {
+      "get": {
+        "operationId": "AdminController_bootstrap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/cms": {
+      "get": {
+        "operationId": "AdminController_cms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/cms/draft": {
+      "patch": {
+        "operationId": "AdminController_updateCmsDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteContentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/cms/versions": {
+      "post": {
+        "operationId": "AdminController_createCmsVersion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/cms/versions/{id}/publish": {
+      "post": {
+        "operationId": "AdminController_publishCmsVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/cms/versions/{id}/restore": {
+      "post": {
+        "operationId": "AdminController_restoreCmsVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/settings": {
+      "get": {
+        "operationId": "AdminController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreSettingsRecordDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_patchSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreSettingsPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreSettingsRecordDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/roles": {
+      "get": {
+        "operationId": "AdminController_roles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_patchRoles",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolesPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/{resource}": {
+      "get": {
+        "operationId": "AdminController_list",
+        "parameters": [
+          {
+            "name": "resource",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_create",
+        "parameters": [
+          {
+            "name": "resource",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/{resource}/{id}": {
+      "get": {
+        "operationId": "AdminController_getOne",
+        "parameters": [
+          {
+            "name": "resource",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminController_update",
+        "parameters": [
+          {
+            "name": "resource",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_archive",
+        "parameters": [
+          {
+            "name": "resource",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "dk_staff": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "داروخانه خودرو — API",
+    "description": "API فروشگاه و پنل مدیریت داروخانه خودرو",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "dk_staff"
+      }
+    },
+    "schemas": {
+      "NamedRefDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "VehicleRefDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "سازنده و مدل، مثل «پژو ۲۰۶»"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ]
+      },
+      "SaleUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "perUnit": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number",
+            "description": "قیمت خرده هر واحد، ریال"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "in",
+              "low",
+              "out"
+            ]
+          },
+          "remaining": {
+            "type": "number",
+            "nullable": true,
+            "description": "فقط وقتی موجودی رو به پایان است پر می‌شود"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "perUnit",
+          "price",
+          "availability",
+          "remaining"
+        ]
+      },
+      "ProductDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/NamedRefDto"
+          },
+          "category": {
+            "$ref": "#/components/schemas/NamedRefDto"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "partNumber": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "USED"
+            ]
+          },
+          "warranty": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleRefDto"
+            }
+          },
+          "units": {
+            "description": "واحد پایه همیشه اول است",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleUnitDto"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "brand",
+          "category",
+          "sku",
+          "partNumber",
+          "condition",
+          "warranty",
+          "images",
+          "vehicles",
+          "units"
+        ]
+      },
+      "ProductPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "ProductDetailDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/NamedRefDto"
+          },
+          "category": {
+            "$ref": "#/components/schemas/NamedRefDto"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "partNumber": {
+            "type": "string"
+          },
+          "condition": {
+            "enum": [
+              "NEW",
+              "USED"
+            ],
+            "type": "string"
+          },
+          "warranty": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleRefDto"
+            }
+          },
+          "units": {
+            "description": "واحد پایه همیشه اول است",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleUnitDto"
+            }
+          },
+          "oemCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "barcode": {
+            "type": "string"
+          },
+          "videos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "brand",
+          "category",
+          "sku",
+          "partNumber",
+          "condition",
+          "warranty",
+          "images",
+          "vehicles",
+          "units",
+          "oemCodes",
+          "barcode",
+          "videos"
+        ]
+      },
+      "SearchResultDto": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "تعداد کل قطعه‌های پیداشده"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedRefDto"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleRefDto"
+            }
+          }
+        },
+        "required": [
+          "products",
+          "total",
+          "categories",
+          "vehicles"
+        ]
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number",
+            "description": "تعداد قطعه‌های فعال این دسته و زیر‌دسته‌هایش"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryDto"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "imageUrl",
+          "productCount",
+          "children"
+        ]
+      },
+      "VehicleDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "make": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "trim": {
+            "type": "string"
+          },
+          "years": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "slug",
+          "make",
+          "model",
+          "trim",
+          "years",
+          "engine",
+          "productCount"
+        ]
+      },
+      "SiteTextsDto": {
+        "type": "object",
+        "properties": {
+          "storeName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "footer": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "contactText": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "storeName",
+          "phone",
+          "address",
+          "email",
+          "about",
+          "footer",
+          "contactText"
+        ]
+      },
+      "SiteThemeDto": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "type": "string",
+            "pattern": "^#?([0-9A-F]{3}|[0-9A-F]{4}|[0-9A-F]{6}|[0-9A-F]{8})$"
+          },
+          "accent": {
+            "type": "string",
+            "pattern": "^#?([0-9A-F]{3}|[0-9A-F]{4}|[0-9A-F]{6}|[0-9A-F]{8})$"
+          },
+          "button": {
+            "type": "string",
+            "pattern": "^#?([0-9A-F]{3}|[0-9A-F]{4}|[0-9A-F]{6}|[0-9A-F]{8})$"
+          },
+          "background": {
+            "type": "string",
+            "pattern": "^#?([0-9A-F]{3}|[0-9A-F]{4}|[0-9A-F]{6}|[0-9A-F]{8})$"
+          }
+        },
+        "required": [
+          "primary",
+          "accent",
+          "button",
+          "background"
+        ]
+      },
+      "HomeSectionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "announcement",
+              "categories",
+              "garage",
+              "bestsellers",
+              "banner1",
+              "wholesaleCta",
+              "brands",
+              "faq"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "isEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "isEnabled"
+        ]
+      },
+      "HeroSlideDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "buttonText": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "buttonHref": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "visual": {
+            "type": "string",
+            "description": "اسکن آماده‌ی خودرو یا کارتن، یا تصویر/ویدیوی دلخواه در mediaUrl",
+            "enum": [
+              "CAR_SCAN",
+              "CARTON_SCAN",
+              "IMAGE",
+              "VIDEO"
+            ]
+          },
+          "mediaUrl": {
+            "type": "string"
+          },
+          "imageAlt": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "buttonText",
+          "buttonHref",
+          "visual",
+          "mediaUrl",
+          "imageAlt",
+          "isActive"
+        ]
+      },
+      "AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "href": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "href",
+          "isActive"
+        ]
+      },
+      "BannerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "BELOW_HERO",
+              "BETWEEN_PRODUCTS",
+              "BESIDE_CATEGORIES",
+              "ABOVE_FOOTER",
+              "CATEGORY_PAGE"
+            ]
+          },
+          "buttonText": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "href": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "from": {
+            "type": "string",
+            "description": "تاریخ شمسی با ارقام لاتین، مثل 1405/03/01"
+          },
+          "to": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "hue": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "placement",
+          "buttonText",
+          "href",
+          "from",
+          "to",
+          "isActive",
+          "hue"
+        ]
+      },
+      "FaqDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "answer",
+          "isActive"
+        ]
+      },
+      "BrandDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "productCount"
+        ]
+      },
+      "HomeDto": {
+        "type": "object",
+        "properties": {
+          "texts": {
+            "$ref": "#/components/schemas/SiteTextsDto"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/SiteThemeDto"
+          },
+          "sections": {
+            "description": "بخش‌های روشن، به ترتیبی که در پنل چیده شده",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeSectionDto"
+            }
+          },
+          "heroSlides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlideDto"
+            }
+          },
+          "announcements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementDto"
+            }
+          },
+          "banners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BannerDto"
+            }
+          },
+          "faqs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FaqDto"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryDto"
+            }
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandDto"
+            }
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleDto"
+            }
+          },
+          "freeShippingThreshold": {
+            "type": "number",
+            "description": "ریال؛ صفر یعنی ارسال رایگان نداریم"
+          }
+        },
+        "required": [
+          "texts",
+          "theme",
+          "sections",
+          "heroSlides",
+          "announcements",
+          "banners",
+          "faqs",
+          "categories",
+          "brands",
+          "vehicles",
+          "freeShippingThreshold"
+        ]
+      },
+      "CartLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "productSlug": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "unitName": {
+            "type": "string"
+          },
+          "perUnit": {
+            "type": "number"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "maxQuantity": {
+            "type": "number",
+            "description": "بیشترین تعدادی که همین حالا می‌شود سفارش داد"
+          },
+          "unitPrice": {
+            "type": "number",
+            "description": "ریال"
+          },
+          "lineTotal": {
+            "type": "number"
+          },
+          "issue": {
+            "type": "string",
+            "nullable": true,
+            "description": "OUT_OF_STOCK در جمع سبد حساب نمی‌شود",
+            "enum": [
+              "OUT_OF_STOCK",
+              "NOT_ENOUGH_STOCK"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "productSlug",
+          "productName",
+          "brandName",
+          "imageUrl",
+          "unitName",
+          "perUnit",
+          "quantity",
+          "maxQuantity",
+          "unitPrice",
+          "lineTotal",
+          "issue"
+        ]
+      },
+      "CartDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "ریال، بدون هزینه ارسال"
+          },
+          "freeShippingThreshold": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "subtotal",
+          "freeShippingThreshold"
+        ]
+      },
+      "CartItemInputDto": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "unitId",
+          "quantity"
+        ]
+      },
+      "AddToCartDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemInputDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "SetQuantityDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "WholesaleApplicationInputDto": {
+        "type": "object",
+        "properties": {
+          "businessName": {
+            "type": "string",
+            "description": "نام تعمیرگاه یا فروشگاه",
+            "maxLength": 120
+          },
+          "ownerName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "description": "موبایل یا تلفن ثابت؛ ارقام فارسی هم پذیرفته می‌شود",
+            "maxLength": 30
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "businessName",
+          "ownerName",
+          "phone",
+          "city"
+        ]
+      },
+      "WholesaleReceiptDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "description": "همیشه true؛ درخواست تکراری یک شماره دوباره ثبت نمی‌شود ولی پاسخ یکسان است"
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "description": "شماره موبایل کارمند",
+            "maxLength": 30
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "phone",
+          "password"
+        ]
+      },
+      "StaffProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "SALES",
+              "WAREHOUSE",
+              "SUPPORT",
+              "ACCOUNTING",
+              "CONTENT"
+            ]
+          },
+          "phone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "totpEnabled": {
+            "type": "boolean"
+          },
+          "lastLoginAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "hasPassword": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role",
+          "phone",
+          "status",
+          "totpEnabled",
+          "lastLoginAt",
+          "hasPassword"
+        ]
+      },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "staff": {
+            "$ref": "#/components/schemas/StaffProfileDto"
+          }
+        },
+        "required": [
+          "staff"
+        ]
+      },
+      "StaffSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "ip",
+          "device",
+          "createdAt",
+          "lastSeenAt",
+          "expiresAt",
+          "current"
+        ]
+      },
+      "SiteContentDto": {
+        "type": "object",
+        "properties": {
+          "heroSlides": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlideDto"
+            }
+          },
+          "banners": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BannerDto"
+            }
+          },
+          "announcements": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementDto"
+            }
+          },
+          "sections": {
+            "maxItems": 9,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeSectionDto"
+            }
+          },
+          "texts": {
+            "$ref": "#/components/schemas/SiteTextsDto"
+          },
+          "faqs": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FaqDto"
+            }
+          },
+          "theme": {
+            "$ref": "#/components/schemas/SiteThemeDto"
+          }
+        },
+        "required": [
+          "heroSlides",
+          "banners",
+          "announcements",
+          "sections",
+          "texts",
+          "faqs",
+          "theme"
+        ]
+      },
+      "CreateVersionDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "publish": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "StoreSettingsRecordDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "freeShippingThreshold": {
+            "type": "number",
+            "description": "ریال؛ صفر یعنی ارسال رایگان نداریم"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "address",
+          "email",
+          "currency",
+          "timezone",
+          "freeShippingThreshold"
+        ]
+      },
+      "StoreSettingsPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "freeShippingThreshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000000000
+          }
+        }
+      },
+      "RolesPatchDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "نقش → فهرست بخش‌های مجاز"
+          }
+        },
+        "required": [
+          "permissions"
+        ]
+      }
+    }
+  }
+}

@@ -30,12 +30,23 @@ const INITIAL_PERMS: Record<string, Record<string, boolean>> = {
 };
 
 export default function SettingsPage() {
-  const { data, add, update, log, setStore, setCms, resetData } = useAdminData();
+  const { data, add, update, log, setStore, setCms, setPermissions, resetData } = useAdminData();
   const [tab, setTab] = useState<Tab>("staff");
   const [addOpen, setAddOpen] = useState(false);
   const [staffForm, setStaffForm] = useState({ name: "", phone: "", role: "پشتیبان" });
-  const [perms, setPerms] = useState(INITIAL_PERMS);
+  const [perms, setPerms] = useState<Record<string, Record<string, boolean>>>(() => data.permissions && Object.keys(data.permissions).length ? data.permissions : INITIAL_PERMS);
   const [storeForm, setStoreForm] = useState(data.store);
+  // داده از API پس از mount می‌رسد؛ وقتی آبجکت جدید آمد، فرم‌ها را با آن هم‌گام کن
+  const [permsSource, setPermsSource] = useState(data.permissions);
+  if (data.permissions && data.permissions !== permsSource) {
+    setPermsSource(data.permissions);
+    setPerms(data.permissions);
+  }
+  const [storeSource, setStoreSource] = useState(data.store);
+  if (data.store !== storeSource) {
+    setStoreSource(data.store);
+    setStoreForm(data.store);
+  }
   const [testingId, setTestingId] = useState<string | null>(null);
   const [sessions, setSessions] = useState([
     { id: "ss1", device: "مرورگر کروم — ویندوز (این نشست)", ip: "185.51.200.14", time: "امروز ۰۸:۰۰", current: true },
@@ -161,7 +172,7 @@ export default function SettingsPage() {
               ))}
             </tbody>
           </TableWrap>
-          <button className={btnPrimary} onClick={() => log("به‌روزرسانی ماتریس دسترسی نقش‌ها", "تنظیمات")}>ذخیره ماتریس دسترسی</button>
+          <button className={btnPrimary} onClick={() => { setPermissions(perms); log("به‌روزرسانی ماتریس دسترسی نقش‌ها", "تنظیمات"); }}>ذخیره ماتریس دسترسی</button>
         </div>
       )}
 

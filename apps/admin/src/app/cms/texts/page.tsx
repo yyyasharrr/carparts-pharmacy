@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Save } from "lucide-react";
 import { useAdminData } from "@/lib/store";
 import { btnPrimary, Card, Field, PageHeader, inputCls } from "@/components/ui";
@@ -11,10 +11,11 @@ export default function CmsTextsPage() {
   const [form, setForm] = useState(data.cms.texts);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
+  const [textsSource, setTextsSource] = useState(data.cms.texts);
+  if (data.cms.texts !== textsSource) {
+    setTextsSource(data.cms.texts);
     if (hydrated) setForm(data.cms.texts);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated]);
+  }
 
   const save = () => {
     setCms({ texts: form });

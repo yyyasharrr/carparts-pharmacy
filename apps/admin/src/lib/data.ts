@@ -286,6 +286,8 @@ export interface AdminData {
   integrations: Integration[];
   articles: Article[];
   diagnostics: DiagGuide[];
+  /** نقش فارسی → بخش فارسی پنل → دسترسی دارد؟ */
+  permissions: Record<string, Record<string, boolean>>;
 }
 
 const p = (
@@ -607,6 +609,13 @@ export function seedData(): AdminData {
       { id: "i5", name: "فضای ذخیره S3", description: "تصاویر محصولات و مدارک مشتریان", status: "متصل", detail: "ظرفیت مصرف‌شده: ۶۸٪" },
       { id: "i6", name: "موتور جست‌وجو Meilisearch", description: "ایندکس کاتالوگ و جست‌وجوی OEM", status: "قطع", detail: "سرویس در حالت آماده‌سازی" },
     ],
+    permissions: {
+      "مدیر فروش و سفارش": { "نمای کلی": true, "محصولات و موجودی": true, "سفارش‌ها و ارسال": true, "مرجوعی و گارانتی": true, "پشتیبانی": false, "مشتریان": true, "همکاری عمده": true, "مالی و فاکتورها": false, "محتوای سایت": false, "تنظیمات و دسترسی‌ها": false },
+      "انباردار": { "نمای کلی": true, "محصولات و موجودی": true, "سفارش‌ها و ارسال": true, "مرجوعی و گارانتی": true, "پشتیبانی": false, "مشتریان": false, "همکاری عمده": false, "مالی و فاکتورها": false, "محتوای سایت": false, "تنظیمات و دسترسی‌ها": false },
+      "پشتیبان": { "نمای کلی": true, "محصولات و موجودی": false, "سفارش‌ها و ارسال": false, "مرجوعی و گارانتی": true, "پشتیبانی": true, "مشتریان": true, "همکاری عمده": false, "مالی و فاکتورها": false, "محتوای سایت": false, "تنظیمات و دسترسی‌ها": false },
+      "حسابدار": { "نمای کلی": true, "محصولات و موجودی": false, "سفارش‌ها و ارسال": false, "مرجوعی و گارانتی": true, "پشتیبانی": false, "مشتریان": true, "همکاری عمده": true, "مالی و فاکتورها": true, "محتوای سایت": false, "تنظیمات و دسترسی‌ها": false },
+      "مدیر محتوا": { "نمای کلی": true, "محصولات و موجودی": false, "سفارش‌ها و ارسال": false, "مرجوعی و گارانتی": false, "پشتیبانی": false, "مشتریان": false, "همکاری عمده": false, "مالی و فاکتورها": false, "محتوای سایت": true, "تنظیمات و دسترسی‌ها": false },
+    },
   };
 }
 
@@ -616,4 +625,4 @@ export const formatToman = (rial: number): string =>
 export const formatNum = (n: number): string => n.toLocaleString("fa-IR");
 
 export const digitsToFa = (s: string): string =>
-  s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+  s.replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d);

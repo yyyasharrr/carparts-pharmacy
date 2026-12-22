@@ -1,0 +1,81 @@
+@import "@fontsource-variable/vazirmatn";
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Vazirmatn Variable", "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--dk-background, #f7f8f7);
+  color: #17201b;
+  text-align: start;
+}
+
+button,
+input,
+select,
+textarea {
+  text-align: start;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes dk-scan {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+@keyframes dk-xray {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.hero-xray {
+  animation: dk-xray 3.6s ease-in-out infinite;
+}
+
+.hero-scanline {
+  animation: dk-scan 3.6s ease-in-out infinite;
+}
+
+@keyframes dk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: dk-fade-up 0.45s ease-out both;
+}

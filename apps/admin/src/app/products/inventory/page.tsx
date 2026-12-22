@@ -54,7 +54,7 @@ export default function InventoryPage() {
       });
       add("movements", {
         id: nextId("m"), title: reason, productName: `${product.name} (${selectedUnit.name} ${formatNum(selectedUnit.perUnit)} عددی — ${poolLabel})`, delta: actual, unit: `${selectedUnit.name} ${formatNum(selectedUnit.perUnit)} عددی ${poolLabel}`,
-        warehouse: "انبار مرکزی", date: "هم‌اکنون", ref: `ADJ-${Math.floor(100 + Math.random() * 900)}`,
+        warehouse: "انبار مرکزی", date: "هم‌اکنون", ref: nextId("ADJ"),
       } as unknown as Record<string, unknown>);
       log(`${reason} برای «${product.name}» — واحد ${selectedUnit.name} (${poolLabel}) (${actual > 0 ? "+" : ""}${formatNum(actual)})`, "موجودی");
     } else {
@@ -64,7 +64,7 @@ export default function InventoryPage() {
       update("products", product.id, isWholesalePool ? { wholesaleStock: newStock } : { stock: newStock });
       add("movements", {
         id: nextId("m"), title: reason, productName: `${product.name} (${poolLabel})`, delta: actual, unit: `عدد ${poolLabel}`,
-        warehouse: "انبار مرکزی", date: "هم‌اکنون", ref: `ADJ-${Math.floor(100 + Math.random() * 900)}`,
+        warehouse: "انبار مرکزی", date: "هم‌اکنون", ref: nextId("ADJ"),
       } as unknown as Record<string, unknown>);
       log(`${reason} برای «${product.name}» — موجودی ${poolLabel} (${actual > 0 ? "+" : ""}${formatNum(actual)} عدد)`, "موجودی");
     }

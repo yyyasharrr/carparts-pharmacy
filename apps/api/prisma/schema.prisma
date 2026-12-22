@@ -1,0 +1,640 @@
+// قواعد داده
+// - مبلغ‌ها «ریال صحیح» و از نوع BigInt هستند؛ تبدیل به تومان فقط در نمایش انجام می‌شود.
+// - زمان‌ها timestamptz هستند؛ تاریخ شمسی فقط در نمایش ساخته می‌شود.
+// - هیچ ردیفی حذف فیزیکی نمی‌شود؛ حذف یعنی مقداردهی archivedAt.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── کاتالوگ ─────────────
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductCondition {
+  NEW
+  USED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+model Brand {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  slug      String    @unique
+  name      String    @unique
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  products  Product[]
+}
+
+model Category {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  slug       String     @unique
+  name       String
+  parentId   String?    @db.Uuid
+  parent     Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children   Category[] @relation("CategoryTree")
+  sortOrder  Int        @default(0)
+  isActive   Boolean    @default(true)
+  hue        Int        @default(200)
+  imageUrl   String     @default("")
+  archivedAt DateTime?  @db.Timestamptz(3)
+  products   Product[]
+
+  @@index([parentId])
+}
+
+model Vehicle {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  slug       String           @unique
+  make       String
+  model      String
+  trim       String           @default("")
+  years      String           @default("")
+  engine     String           @default("")
+  gearbox    String           @default("")
+  /// مشخصات نمایشی صفحه مقایسه: engineVolume, power, torque, …
+  specs      Json             @default("{}")
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  archivedAt DateTime?        @db.Timestamptz(3)
+  fitments   ProductFitment[]
+
+  @@index([make, model])
+}
+
+model Product {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  slug              String           @unique
+  name              String
+  brandId           String           @db.Uuid
+  brand             Brand            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  categoryId        String           @db.Uuid
+  category          Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  sku               String           @unique
+  partNumber        String           @default("")
+  oemCodes          String[]
+  barcode           String           @default("")
+  condition         ProductCondition @default(NEW)
+  warranty          String           @default("")
+  status            ProductStatus    @default(ACTIVE)
+  lowStockThreshold Int              @default(0)
+  /// قیمت خرید از تأمین‌کننده؛ فقط در API پرسنل
+  purchasePrice     BigInt           @default(0)
+  hue               Int              @default(200)
+  /// نام، برند، دسته، خودروها و کدها به شکل نرمال‌شده‌ی لاتین (src/common/persian.ts)
+  searchText        String           @default("")
+  createdAt         DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime         @updatedAt @db.Timestamptz(3)
+  archivedAt        DateTime?        @db.Timestamptz(3)
+  units             ProductUnit[]
+  fitments          ProductFitment[]
+  media             ProductMedia[]
+  packItems         PackItem[]
+  orderItems        OrderItem[]
+  movements         StockMovement[]
+
+  @@index([categoryId, status])
+  @@index([brandId])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+/// واحد فروش. هر محصول یک واحد پایه دارد و می‌تواند بسته/کارتن با قیمت و موجودی جدا داشته باشد.
+model ProductUnit {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  productId      String     @db.Uuid
+  product        Product    @relation(fields: [productId], references: [id], onDelete: Restrict)
+  name           String
+  perUnit        Int        @default(1)
+  isBase         Boolean    @default(false)
+  retailPrice    BigInt
+  /// فقط برای پرسنل و مشتری عمده‌ی تأییدشده
+  wholesalePrice BigInt
+  retailStock    Int        @default(0)
+  wholesaleStock Int        @default(0)
+  sortOrder      Int        @default(0)
+  archivedAt     DateTime?  @db.Timestamptz(3)
+  cartItems      CartItem[]
+
+  @@index([productId])
+}
+
+model ProductFitment {
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vehicleId String  @db.Uuid
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@id([productId, vehicleId])
+  @@index([vehicleId])
+}
+
+model ProductMedia {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  productId String    @db.Uuid
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  kind      MediaKind @default(IMAGE)
+  url       String
+  sortOrder Int       @default(0)
+
+  @@index([productId, sortOrder])
+}
+
+/// فایل‌های آپلودی. نشانی هر فایل از هش محتوای آن ساخته می‌شود، پس برای همیشه قابل کش است.
+model MediaAsset {
+  sha256    String   @id
+  mimeType  String
+  bytes     Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model Pack {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  name           String
+  description    String     @default("")
+  price          BigInt
+  wholesalePrice BigInt
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  archivedAt     DateTime?  @db.Timestamptz(3)
+  items          PackItem[]
+}
+
+model PackItem {
+  packId    String  @db.Uuid
+  pack      Pack    @relation(fields: [packId], references: [id], onDelete: Cascade)
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity  Int
+
+  @@id([packId, productId])
+}
+
+model StockMovement {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  title        String
+  productId    String?  @db.Uuid
+  product      Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productLabel String
+  delta        Int
+  unitLabel    String   @default("عدد")
+  warehouse    String
+  reference    String   @default("")
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+// ───────────── سبد خرید مهمان ─────────────
+
+model Cart {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  /// هش توکنی که در کوکی مرورگر است؛ خود توکن ذخیره نمی‌شود
+  tokenHash String     @unique
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime   @updatedAt @db.Timestamptz(3)
+  items     CartItem[]
+}
+
+model CartItem {
+  id       String      @id @default(uuid(7)) @db.Uuid
+  cartId   String      @db.Uuid
+  cart     Cart        @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  unitId   String      @db.Uuid
+  unit     ProductUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  quantity Int
+  addedAt  DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@unique([cartId, unitId])
+}
+
+// ───────────── مشتری، سفارش، مالی ─────────────
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+}
+
+enum CustomerStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum OrderStatus {
+  NEW
+  AWAITING_PAYMENT
+  READY_TO_PROCESS
+  READY_TO_SHIP
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum TransactionStatus {
+  SUCCEEDED
+  PENDING
+  FAILED
+}
+
+model Customer {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  name            String
+  type            CustomerType   @default(RETAIL)
+  phone           String
+  email           String         @default("")
+  city            String         @default("")
+  address         String         @default("")
+  status          CustomerStatus @default(ACTIVE)
+  businessName    String         @default("")
+  discountPercent Int            @default(0)
+  vehicles        String[]
+  joinedAt        DateTime       @default(now()) @db.Timestamptz(3)
+  archivedAt      DateTime?      @db.Timestamptz(3)
+  orders          Order[]
+
+  @@index([phone])
+}
+
+model Order {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  number        String        @unique
+  customerId    String?       @db.Uuid
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerName  String
+  customerType  CustomerType
+  phone         String
+  city          String        @default("")
+  address       String        @default("")
+  status        OrderStatus   @default(NEW)
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentMethod String        @default("")
+  /// جمع اقلام، بدون هزینه ارسال
+  itemsTotal    BigInt
+  shippingCost  BigInt        @default(0)
+  carrier       String        @default("")
+  trackingCode  String        @default("")
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  items         OrderItem[]
+  events        OrderEvent[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  orderId   String   @db.Uuid
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?  @db.Uuid
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// نام و قیمت در لحظه خرید؛ با تغییر محصول عوض نمی‌شود
+  name      String
+  unitLabel String   @default("")
+  quantity  Int
+  unitPrice BigInt
+  sortOrder Int      @default(0)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderEvent {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  orderId   String   @db.Uuid
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  label     String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([orderId, createdAt])
+}
+
+model Transaction {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  kind         String
+  gateway      String
+  orderNumber  String            @default("")
+  customerName String            @default("")
+  amount       BigInt
+  status       TransactionStatus
+  reference    String            @default("")
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model Expense {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  title      String
+  category   String
+  amount     BigInt
+  spentOn    DateTime  @db.Date
+  note       String    @default("")
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  archivedAt DateTime? @db.Timestamptz(3)
+}
+
+// ───────────── همکاری عمده، پشتیبانی، مرجوعی ─────────────
+
+enum ApplicationStatus {
+  NEW
+  IN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum TicketStatus {
+  NEW
+  IN_REVIEW
+  ANSWERED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum MessageSender {
+  CUSTOMER
+  AGENT
+  INTERNAL
+}
+
+enum ReturnType {
+  RETURN
+  WARRANTY
+}
+
+enum ReturnStatus {
+  NEW
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  AWAITING_REFUND
+  COMPLETED
+}
+
+model WholesaleApplication {
+  id           String            @id @default(uuid(7)) @db.Uuid
+  businessName String
+  ownerName    String
+  phone        String
+  city         String
+  address      String            @default("")
+  status       ApplicationStatus @default(NEW)
+  documents    String[]
+  note         String            @default("")
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([phone])
+}
+
+model Ticket {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  subject      String
+  customerName String
+  phone        String          @default("")
+  priority     TicketPriority  @default(NORMAL)
+  status       TicketStatus    @default(NEW)
+  orderNumber  String          @default("")
+  attachments  String[]
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  messages     TicketMessage[]
+
+  @@index([createdAt])
+}
+
+model TicketMessage {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  ticketId  String        @db.Uuid
+  ticket    Ticket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender    MessageSender
+  text      String
+  images    String[]
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([ticketId, createdAt])
+}
+
+model ReturnRequest {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  orderNumber  String
+  customerName String
+  productName  String
+  type         ReturnType
+  reason       String
+  description  String          @default("")
+  status       ReturnStatus    @default(NEW)
+  documents    String[]
+  inspection   String[]
+  managerNote  String          @default("")
+  result       String          @default("")
+  disposition  String          @default("")
+  amount       BigInt
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  messages     ReturnMessage[]
+
+  @@index([createdAt])
+}
+
+model ReturnMessage {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  returnId  String        @db.Uuid
+  request   ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  sender    MessageSender
+  text      String
+  images    String[]
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([returnId, createdAt])
+}
+
+// ───────────── محتوای سایت ─────────────
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// محتوای در حال ویرایش پنل (تک‌ردیف). سایت این جدول را نمی‌خواند.
+model SiteDraft {
+  id        Int      @id @default(1)
+  content   Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// هر نسخه یک کپی کامل از محتواست. سایت آخرین نسخه‌ی منتشرشده (publishedAt) را نشان می‌دهد.
+model SiteVersion {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  label       String
+  status      PublishStatus @default(DRAFT)
+  content     Json
+  authorName  String
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  publishedAt DateTime?     @db.Timestamptz(3)
+
+  @@index([publishedAt])
+}
+
+model StoreSettings {
+  id                    Int    @id @default(1)
+  name                  String
+  phone                 String
+  address               String
+  email                 String
+  currency              String
+  timezone              String @default("Asia/Tehran")
+  /// سفارش‌های بالاتر از این مبلغ ارسال رایگان دارند؛ صفر یعنی غیرفعال
+  freeShippingThreshold BigInt @default(0)
+}
+
+model Article {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  title       String
+  category    String
+  excerpt     String        @default("")
+  body        String
+  imageUrl    String        @default("")
+  author      String        @default("")
+  status      PublishStatus @default(DRAFT)
+  isFeatured  Boolean       @default(false)
+  readMinutes Int           @default(1)
+  publishedOn DateTime      @default(now()) @db.Date
+  archivedAt  DateTime?     @db.Timestamptz(3)
+}
+
+/// درخت پرسش و تشخیص؛ ساختار کامل در questions و diagnoses
+model DiagnosticGuide {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  symptom     String
+  description String    @default("")
+  isActive    Boolean   @default(true)
+  startId     String
+  questions   Json
+  diagnoses   Json
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  archivedAt  DateTime? @db.Timestamptz(3)
+}
+
+// ───────────── پرسنل، دسترسی، ممیزی ─────────────
+
+enum StaffRole {
+  OWNER
+  SALES
+  WAREHOUSE
+  SUPPORT
+  ACCOUNTING
+  CONTENT
+}
+
+enum StaffStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum PanelSection {
+  OVERVIEW
+  PRODUCTS
+  ORDERS
+  RETURNS
+  SUPPORT
+  CUSTOMERS
+  WHOLESALE
+  FINANCE
+  CONTENT
+  SETTINGS
+}
+
+enum LogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+enum IntegrationStatus {
+  CONNECTED
+  DISCONNECTED
+}
+
+model StaffUser {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  name         String
+  role         StaffRole
+  phone        String         @unique
+  status       StaffStatus    @default(ACTIVE)
+  /// scrypt؛ تا وقتی خالی است این حساب نمی‌تواند وارد شود
+  passwordHash String?
+  totpEnabled  Boolean        @default(false)
+  lastLoginAt  DateTime?      @db.Timestamptz(3)
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  sessions     StaffSession[]
+}
+
+model StaffSession {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tokenHash  String    @unique
+  staffId    String    @db.Uuid
+  staff      StaffUser @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  ip         String    @default("")
+  device     String    @default("")
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+
+  @@index([staffId])
+}
+
+/// وجود ردیف یعنی نقش به آن بخش دسترسی دارد. نقش OWNER همیشه همه‌ی دسترسی‌ها را دارد.
+model RolePermission {
+  role    StaffRole
+  section PanelSection
+
+  @@id([role, section])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  actor     String
+  action    String
+  entity    String
+  level     LogLevel @default(INFO)
+  details   String   @default("")
+  /// مقدار قبل و بعد فیلدهای حساس (قیمت، موجودی، وضعیت) که سرور خودش محاسبه می‌کند
+  diff      Json?
+  ip        String   @default("")
+  device    String   @default("")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model Integration {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  name        String
+  description String            @default("")
+  status      IntegrationStatus @default(DISCONNECTED)
+  detail      String            @default("")
+  sortOrder   Int               @default(0)
+}

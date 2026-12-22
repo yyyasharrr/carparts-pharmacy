@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ClipboardCheck, Printer, ReceiptText, Tag, TriangleAlert } from "lucide-react";
 import { formatNum, formatToman, type AdminData, type Order } from "@/lib/data";
@@ -360,8 +360,7 @@ export function PrintPreviewModal({
   onPrinted?: (kind: PrintKind, order: Order) => void;
 }) {
   const [labelSize, setLabelSize] = useState<(typeof LABEL_SIZES)[number]>(LABEL_SIZES[1]);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   if (!kind || !order) return null;
   const Meta = KIND_META[kind];
