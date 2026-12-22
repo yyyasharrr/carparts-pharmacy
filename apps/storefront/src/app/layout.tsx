@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {showAnnouncement ? (
             <AnnouncementBar announcements={home.announcements} texts={home.texts} theme={home.theme} />
           ) : null}
-          <Header texts={home.texts} vehicles={home.vehicles} />
+          <Header texts={home.texts} vehicles={home.vehicles} theme={home.theme} />
           <main>{children}</main>
 
           <footer id="contact" className="mt-16 bg-neutral-950 text-neutral-300">
